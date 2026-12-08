@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FLINT
 
-## Getting Started
+Build consistency. Track progress. Become better.
 
-First, run the development server:
+FLINT is a habit tracking and personal productivity app built with Next.js App Router, React, TypeScript, and Tailwind CSS.
+
+## Current implementation status
+
+The dashboard is an interactive frontend preview. Its sample habits, completion rate, streak, weekly chart, and activity heatmap are illustrative only; they are not connected to a database and must not be treated as real user analytics. Habit changes currently live in component state and reset on reload. Supabase authentication and persistence are not yet wired into the UI.
+
+## Local development
+
+Requirements: Node.js 20.9+ and npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase project.
+2. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the project's API settings. The publishable/anon key is intended for browser use; never put a service-role key in a `NEXT_PUBLIC_` variable.
+3. Apply `supabase/migrations/202612080001_initial_schema.sql` to the new project using the Supabase SQL editor or Supabase CLI. Review migrations before applying them to any existing database.
+4. Configure Supabase Auth email confirmation and the local/deployed redirect URLs in the Supabase dashboard.
 
-## Learn More
+The migration enables row-level security on every user-owned table and scopes records to `auth.uid()`. Browser notifications only work while a compatible browser context is available; reliable closed-app delivery requires a separately configured scheduled backend.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anon key protected by RLS |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No secrets belong in source control. `.env*` files are ignored by Git.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Automated tests are not configured yet. Do not deploy until Supabase credentials, Auth redirects, production database policies, and the remaining application flows are configured and verified.
