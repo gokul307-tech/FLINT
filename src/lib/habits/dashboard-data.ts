@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { io } from "next/cache";
 import { dateInTimezone } from "./dates";
 import type { Habit, TrackingType } from "./types";
 
@@ -42,6 +43,9 @@ export async function getDashboardData(): Promise<DashboardData> {
   }
 
   const timezone = profile?.timezone || "Asia/Kolkata";
+  // The current date and greeting are request-specific; do not capture them
+  // in Cache Components' prerendered shell.
+  await io();
   let today: string;
   try { today = dateInTimezone(new Date(), timezone); } catch { today = dateInTimezone(new Date(), "Asia/Kolkata"); }
   const { data: rows, error: habitsError } = await supabase.from("habits").select("id, name, description, category_id, icon, color, tracking_type, target_value, target_unit, is_archived, categories(name)").eq("user_id", userId).order("created_at", { ascending: true });
